@@ -1277,6 +1277,15 @@ vsg::ref_ptr<vsg::Node> assimp::Builder::createSceneGraph(const aiScene* in_scen
         // transform->subgraphRequiresLocalFrustum = false;
     }
 
+    // a skinned model without any clips still needs its JointSampler so that clips from other files can drive it.
+    if (jointSampler && animations.empty())
+    {
+        auto skin = vsg::Animation::create();
+        skin->name = "skin";
+        skin->samplers.push_back(jointSampler);
+        animations.push_back(skin);
+    }
+
     if (!animations.empty())
     {
         if (jointSampler)
